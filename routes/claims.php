@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminClaimController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\HandoverController;
+use App\Http\Controllers\HandoverPdfController;
 use Illuminate\Support\Facades\Route;
 
 // Pengajuan klaim barang
@@ -23,4 +24,7 @@ Route::middleware('admin')->group(function () {
     // Riwayat dan foto bukti serah terima
     Route::get('/admin/riwayat-serah-terima', [HandoverController::class, 'index']);
     Route::get('/admin/barang/{item}/foto-serah-terima', [HandoverController::class, 'showPhoto']);
+
+    // Unduh bukti serah terima PDF
+    Route::get('/admin/barang/{item}/bukti-pdf', [HandoverPdfController::class, 'download']);
 });
