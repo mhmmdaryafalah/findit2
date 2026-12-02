@@ -13,6 +13,26 @@ class ItemController extends Controller
         return view('items.create');
     }
 
+    // Menampilkan daftar laporan untuk admin
+    public function index(Request $request)
+    {
+        $search = $request->search;
+
+        $items = Item::query()
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%")
+                        ->orWhere('location', 'like', "%{$search}%");
+                });
+            })
+            ->with('claims')
+            ->latest()
+            ->get();
+
+        return view('items.index', compact('items'));
+    }
+
     // Menyimpan laporan barang
     public function store(Request $request)
     {
@@ -60,5 +80,33 @@ class ItemController extends Controller
 
         return redirect('/laporkan-barang')
             ->with('success', 'Laporan berhasil dikirim!');
+    }
+
+    // Mengubah status laporan oleh admin
+    public function updateStatus(Request $request, Item $item)
+    {
+        // Hanya laporan yang masih menunggu yang boleh diproses
+        abort_unless($item->status === 'pending', 409);
+
+        $validated = $request->validate([
+            'status' => 'required|in:approved,rejected',
+        ]);
+
+        $item->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect('/daftar-laporan')
+            ->with('success', 'Status laporan berhasil diperbarui!');
+    }
+
+    // Menampilkan foto laporan
+    public function showImage($filename)
+    {
+        $path = storage_path('app/private/items/' . basename($filename));
+
+        abort_unless(file_exists($path), 404);
+
+        return response()->file($path);
     }
 }
