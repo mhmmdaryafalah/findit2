@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminClaimController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\HandoverController;
 use Illuminate\Support\Facades\Route;
 
 // Pengajuan klaim barang
@@ -14,4 +15,8 @@ Route::middleware('admin')->group(function () {
 
     // Setujui atau tolak klaim
     Route::patch('/admin/klaim/{claim}/status', [AdminClaimController::class, 'updateStatus']);
+
+    // Serah terima barang
+    Route::get('/admin/barang/{item}/serah-terima', [HandoverController::class, 'create']);
+    Route::post('/admin/barang/{item}/serah-terima', [HandoverController::class, 'store']);
 });
