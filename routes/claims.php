@@ -19,4 +19,8 @@ Route::middleware('admin')->group(function () {
     // Serah terima barang
     Route::get('/admin/barang/{item}/serah-terima', [HandoverController::class, 'create']);
     Route::post('/admin/barang/{item}/serah-terima', [HandoverController::class, 'store']);
+
+    // Riwayat dan foto bukti serah terima
+    Route::get('/admin/riwayat-serah-terima', [HandoverController::class, 'index']);
+    Route::get('/admin/barang/{item}/foto-serah-terima', [HandoverController::class, 'showPhoto']);
 });
